@@ -37,31 +37,8 @@ dsmr:
   decryption_key: '00112233445566778899AABBCCDDEEFF'
  ```
  
- When the key is not set in the code, or when the key changes, it can be set/changes via a Service within Home Assistant, created via below api:
- ```YAML
- # Enable Home Assistant API
-api:
-  services:
-    service: set_dsmr_key
-    variables:
-      private_key: string
-    then:
-      - logger.log:
-          format: Setting private key %s. Set to empty string to disable
-          args: [private_key.c_str()]
-      - globals.set:
-          id: has_key
-          value: !lambda "return private_key.length() == 32;"
-      - lambda: |-
-          if (private_key.length() == 32)
-            private_key.copy(id(stored_decryption_key), 32);
-          id(dsmr_instance).set_decryption_key(private_key);
-```
+ESPHome 2026.12 removed the method used to change the key at runtime, so the `set_dsmr_key` service in Home Assistant no longer exists. If you set your key through that service, add it to your configuration as shown above before updating. When the key changes, update the configuration and install it on the device again.
 
-In Home Assistant go to Services and select the service ESPHome: {name}_set_dsmr_key. There fill in the code received from the provider:
-![SlimmeLezer_set_key](https://user-images.githubusercontent.com/10123063/127783141-52d3ae77-e02b-4296-a1fb-78ab3bbe5ff3.jpg)
-
- 
 ### Different uart
 The SlimmeLezer is built with a logic inverter on the pcb. Connecting that directly to the Rx of the Wemos, causes that it can't be flashed via USB as it constanly pulls the Rx either high or low. Therefor I'm using the 2nd uart, on pin D7. That's why the uart is specified on pin D7 in the code:
 ```YAML

@@ -13,19 +13,6 @@ esphome:
   project:
     name: zuidwijk.slimmelezer
     version: "2.0"
-  on_boot:
-    then:
-      - if:
-          condition:
-            lambda: return id(has_key);
-          then:
-            - lambda: |-
-                std::string key(id(stored_decryption_key), 32);
-                id(dsmr_instance).set_decryption_key(key);
-          else:
-            - logger.log:
-                level: info
-                format: "Not using decryption key. If you need to set a key use Home Assistant service 'ESPHome:  ${device_name}_set_dsmr_key'"
 
 wifi:
   ap:
@@ -50,21 +37,6 @@ logger:
 
 # Enable Home Assistant API
 api:
-  services:
-    service: set_dsmr_key
-    variables:
-      private_key: string
-    then:
-      - logger.log:
-          format: Setting private key %s. Set to empty string to disable
-          args: [private_key.c_str()]
-      - globals.set:
-          id: has_key
-          value: !lambda "return private_key.length() == 32;"
-      - lambda: |-
-          if (private_key.length() == 32)
-            private_key.copy(id(stored_decryption_key), 32);
-          id(dsmr_instance).set_decryption_key(private_key);
 
 ota:
   platform: esphome
@@ -81,21 +53,13 @@ uart:
   rx_pin: GPIO16
   rx_buffer_size: 1700
 
-globals:
-  - id: has_key
-    type: bool
-    restore_value: yes
-    initial_value: "false"
-  - id: stored_decryption_key
-    type: char[32]
-    restore_value: yes
-
 dsmr:
   uart_id: uart_dsmr
   id: dsmr_instance
   max_telegram_length: 1700
-  # For Luxembourg users set here your decryption key
-  #decryption_key: !secret decryption_key // enable this when using decryption for Luxembourg; key like '00112233445566778899AABBCCDDEEFF'
+  # Only for encrypted smart meters (e.g. Luxembourg): 32 character key like '00112233445566778899AABBCCDDEEFF'
+  # A key set earlier through the set_dsmr_key service in Home Assistant is no longer used: set it here instead
+  #decryption_key: !secret decryption_key
 
 sensor:
   - platform: dsmr
