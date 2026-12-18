@@ -50,6 +50,7 @@ dsmr:
   id: dsmr_instance
   max_telegram_length: 1700
   # Only for encrypted smart meters (e.g. Luxembourg): 32 character key like '00112233445566778899AABBCCDDEEFF'
+  # A key set earlier through the set_dsmr_key service in Home Assistant is no longer used: set it here instead
   #decryption_key: !secret decryption_key
 
 sensor:
