@@ -8,17 +8,18 @@ esphome:
   project:
     name: zuidwijk.slimmelezer
     version: "2.0"
-  on_boot:
-    then:
-      - if:
-          condition:
-            lambda: return id(has_key);
-          then:
-            - lambda: |-
-                id(dsmr_instance).set_decryption_key(id(stored_decryption_key));
-            - logger.log:
-                level: info
-                format: "Not using decryption key. If you need to set a key use Home Assistant service 'ESPHome:  ${device_name}_set_dsmr_key'"
+### set_decryption_key gives issues ###
+#  on_boot:
+#    then:
+#      - if:
+#          condition:
+#            lambda: return id(has_key);
+#          then:
+#            - lambda: |-
+#                id(dsmr_instance).set_decryption_key(id(stored_decryption_key));
+#            - logger.log:
+#                level: info
+#                format: "Not using decryption key. If you need to set a key use Home Assistant service 'ESPHome:  ${device_name}_set_dsmr_key'"
 
 esp8266:
   restore_from_flash: true
@@ -46,21 +47,22 @@ logger:
 
 # Enable Home Assistant API
 api:
-  services:
-    service: set_dsmr_key
-    variables:
-      private_key: string
-    then:
-      - logger.log:
-          format: Setting private key %s. Set to empty string to disable
-          args: [private_key.c_str()]
-      - globals.set:
-          id: has_key
-          value: !lambda "return private_key.length() == 32;"
-      - lambda: |-
-          if (private_key.length() == 32)
-            private_key.copy(id(stored_decryption_key), 32);
-          id(dsmr_instance).set_decryption_key(private_key.c_str());
+### set_decryption_key gives issues ###
+#  services:
+#    service: set_dsmr_key
+#    variables:
+#      private_key: string
+#    then:
+#      - logger.log:
+#          format: Setting private key %s. Set to empty string to disable
+#          args: [private_key.c_str()]
+#      - globals.set:
+#          id: has_key
+#          value: !lambda "return private_key.length() == 32;"
+#      - lambda: |-
+#          if (private_key.length() == 32)
+#            private_key.copy(id(stored_decryption_key), 32);
+#          id(dsmr_instance).set_decryption_key(private_key.c_str());
 
 ota:
   - platform: esphome
